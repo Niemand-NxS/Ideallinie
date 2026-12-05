@@ -38,7 +38,7 @@ h1,h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-sp
 #steps b{font:600 20px var(--disp);color:var(--mut)}#steps span{display:block;line-height:1.05}#steps small{display:block;font:500 12px Barlow,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);white-space:nowrap}
 #steps button.on{border-bottom-color:var(--amber);background:rgba(255,255,255,.04)}#steps button.on b{color:var(--amber)}#steps button.on small{color:var(--tx)}
 #actions{display:flex;gap:10px}#start{min-width:220px}
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
 .modes button{text-align:left;padding:9px 12px;text-transform:none;border-left:3px solid var(--line2)}.modes b{display:block;font:600 19px/1 var(--disp);text-transform:uppercase;letter-spacing:1.5px}.modes span{display:block;font:400 12px Barlow,sans-serif;letter-spacing:0;color:var(--mut);margin-top:3px}
 .modes button.on{background:#262b32;border-left-color:var(--amber);border-color:var(--line2);border-left-color:var(--amber)}.modes button.on span{color:var(--tx)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:26px}
@@ -1044,10 +1044,10 @@ const outerLat=()=>Math.hypot(world.P[0].x+world.left[0].x*10,world.P[0].z+world
 function clearCars(){for(const d of debris)scene.remove(d.o);debris=[];for(const c of[player,...ais,ghost])if(c){scene.remove(c.mesh);c.mesh.traverse(o=>o.geometry&&o.geometry.dispose())}player=null;ais=[];ghost=null}
 function spawn(session){
  clearCars();computeLine(CARS[G.car]);
- const field=session==='race'&&G.mode==='race'&&weekend?weekend.field:[],total=field.length+1;
+ const field=((session==='race'&&G.mode==='race')||session==='brawl')&&weekend?weekend.field:[],total=field.length+1;
  const def=CARS[G.car],mine=G.liv[def.id];player=newCar(def,mine,true);
  for(const f of field){const c=newCar(def,f.lv,false);c.skill=f.skill;c.vp=aiParams(def,f.skill);c.lane=0;c.react=.15+Math.random()*.35;ais.push(c)}
- const all=weekend&&weekend.grid&&field.length?weekend.grid.map(i=>i<0?player:ais[i]):[...ais,player];
+ const all=weekend&&weekend.grid&&field.length&&session!=='brawl'?weekend.grid.map(i=>i<0?player:ais[i]):[...ais,player];
  all.forEach((c,n)=>{if(session==='quali'){const i=world.N-Math.round(260/world.ds);placeCar(c,i,world.line[i]);c.u=Math.min(world.vp[i]*.8,55);const d=c.def;for(c.gear=1;c.gear<d.gears.length&&c.u/d.r*d.gears[c.gear-1]*d.final*9.549>d.redline*.85;c.gear++);}
   else if(total===1){placeCar(c,world.N-8,0)}else{const back=Math.round((9+n*(def.bike?5:7.5))/world.ds);placeCar(c,world.N-back,(n%2?-1:1)*(def.bike?1.8:2.6))}c.progress=c.idx*world.ds-world.len;c.lap=0});
  if(session==='crash'){
@@ -1056,6 +1056,7 @@ function spawn(session){
   {const[i,l]=place(0);placeCar(player,i,l);if(world.T.arena)player.h=Math.atan2(-player.x,-player.z);player.progress=0}
   for(let k=1;k<=n;k++){const[i,l]=place(k);ais.push(makeCrashCar({id:pool[k%pool.length].id,lv:{...LIVERIES[(k+2)%LIVERIES.length],num:NUMS[k-1]||90+k},dir:k%2?-1:1},i,l))}
   FX.clearSkid();[player,...ais].forEach(c=>pose(c,.016));camSnap=true;return}
+ if(session==='brawl'){bakeCar(player.mesh);Object.assign(player,{hp:100,score:0,kills:0,dead:false});for(const c of ais){bakeCar(c.mesh);Object.assign(c,{free:true,hp:100,score:0,kills:0,dead:false,dir:1,race:true,pace:clamp(.8+(c.skill-.8)*.75,.78,.97),field:{id:def.id,lv:c.liv||{},dir:1}})}}
  ais.forEach(c=>{c.lat=(world.locate(c.x,c.z,c.idx)).lat});
  FX.clearSkid();
  if(G.mode==='time'){const g=store.get(ghostKey(),null);if(g){ghost={mesh:makeCar(def,mine,true),data:g.data,time:g.time};scene.add(ghost.mesh)}}
@@ -1069,18 +1070,18 @@ function makeField(){const def=CARS[G.car],mine=G.liv[def.id],others=LIVERIES.fi
 function aiParams(def,skill){const mu=def.grip*(world.wet?.72:1);return speedProfile(mu*skill*.92,def.vmax*Math.min(1,skill+.02),mu*skill*(7.4+def.df*.9),aero(def)*.75*skill)}
 function aiAccel(c,u){return Math.min(c.def.grip*(world.wet?6:8)*c.skill,c.def.hp*600/c.def.mass/Math.max(u,12))-.00045*u*u}
 function aiLapTime(def,skill){const vp=aiParams(def,skill),{N,ds}=world,c={def,skill};let v=30,t=0;for(let n=0;n<N*2;n++){const i=n%N;v=Math.min(vp[i],v+Math.max(aiAccel(c,v),0)*ds/Math.max(v,8));if(n>=N)t+=ds/v}return t}
-function startWeekend(){weekend={field:G.mode==='race'?makeField():[],grid:null};startRace(G.mode==='crash'?'crash':G.mode==='race'&&G.quali?'quali':'race')}
+function startWeekend(){weekend={field:G.mode==='race'||G.mode==='brawl'?makeField():[],grid:null};startRace(G.mode==='crash'?'crash':G.mode==='brawl'?'brawl':G.mode==='race'&&G.quali?'quali':'race')}
 function startRace(session){
- Audio_.init();if(!weekend)weekend={field:G.mode==='race'?makeField():[],grid:null};if(S.touchmode==='tilt'&&device==='touch')askTilt();
- store.set('game',G);state='race';show(null);const quali=session==='quali',crash=session==='crash';spawn(session);
+ Audio_.init();if(!weekend)weekend={field:G.mode==='race'||G.mode==='brawl'?makeField():[],grid:null};if(S.touchmode==='tilt'&&device==='touch')askTilt();
+ store.set('game',G);state='race';show(null);const quali=session==='quali',crash=session==='crash',brawl=session==='brawl';spawn(session);
  const best=quali?null:store.get(ghostKey(),null);
  race={session,invalid:false,qtimes:[],qai:quali?weekend.field.map(f=>{let b=1e9;for(let n=0;n<G.qlaps;n++)b=Math.min(b,aiLapTime(CARS[G.car],f.skill)*(1+Math.random()*.008));return b}):null,t:0,count:G.mode==='free'||quali||crash?0:5.6,lamps:0,lapStart:0,last:null,best:best?best.time:null,bestRec:best?best.data:null,rec:[],recT:0,done:false,wrong:0,times:[]};
  In.steer=In.thr=In.brk=0;edges.clear();down.clear();mouse.l=mouse.r=false;
  $('#lamps').classList.toggle('hidden',!race.count);document.querySelectorAll('#lamps i').forEach(e=>e.className='');
  $('#msg').textContent='';if(!race.count)message(crash?'Ramm sie alle!':quali?'Fliegende Runde':'Freie Fahrt',2.5);
- $('#hp').classList.toggle('hidden',!crash);
+ $('#hp').classList.toggle('hidden',!(crash||brawl));
  $('#qend').classList.toggle('hidden',!quali);
- tut.step=S.tutorial&&!crash?0:-1;tut.v=0;tutRender();layoutTouch();updateHints();
+ tut.step=S.tutorial&&!crash&&!brawl?0:-1;tut.v=0;tutRender();layoutTouch();updateHints();
 }
 function updateAI(c,dt,go){
  const{N,ds,len,wr}=world;const f=c.progress/ds,i=wr(Math.floor(f));
@@ -1103,7 +1104,7 @@ function updateAI(c,dt,go){
  c.delta=clamp(c.r*c.def.wb/Math.max(c.u,5),-.4,.4);c.ay=damp(c.ay,c.u*c.r,6,dt);c.ax=damp(c.ax,c.brk?-9:c.thr&&c.u<vt-1?acc:0,6,dt);
 }
 function collide(){
- const all=[player,...ais],crash=race&&race.session==='crash';
+ const all=[player,...ais],crash=race&&(race.session==='crash'||race.session==='brawl');
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const A=all[i],B=all[j];if((A.x-B.x)**2+(A.z-B.z)**2>36)continue;
   const ea=A.def.bike?.55:1.15,eb=B.def.bike?.55:1.15,fa=A.isPlayer||A.free,fb=B.isPlayer||B.free;
   for(const sa of[-ea,ea])for(const sb of[-eb,eb]){const dx=B.x+Math.sin(B.h)*sb-A.x-Math.sin(A.h)*sa,dz=B.z+Math.cos(B.h)*sb-A.z-Math.cos(A.h)*sa,d=Math.hypot(dx,dz),min=(A.def.bike?.42:.925)+(B.def.bike?.42:.925);
@@ -1169,19 +1170,20 @@ function damageFx(c){if(c.hp==null||c.hp>55)return;const x=c.x+Math.sin(c.h)*c.d
 /* ================= CRASH-MODUS ================= */
 function crashAI(c,dt){
  if(c.dead)return{steer:0,thr:0,brk:c.u>1?.25:0,hand:Math.abs(c.u)<=1?1:0};
+ if(c.race){const l=world.locate(c.x,c.z,c.idx);c.offT=(Math.abs(c.u)<2||Math.abs(l.lat)>world.T.w+4)?(c.offT||0)+dt:0;if(c.offT>5){const pr=c.progress;placeCar(c,c.idx+Math.round(6/world.ds),0);c.u=8;c.progress=pr;c.offT=0;c.back=0;c.target=null;c.slow=0;c.think=0}}
  c.think=(c.think||0)-dt;
- if(c.think<=0||!c.target||c.target.dead){c.think=2+Math.random()*3;let best=1e9;c.target=null;for(const o of[player,...ais])if(o!==c&&!o.dead){const d=Math.hypot(o.x-c.x,o.z-c.z)*(o.isPlayer?.65:1)*(.7+Math.random()*.6);if(d<best){best=d;c.target=o}}}
- if(c.back>0){c.back-=dt;return{steer:c.backSide,thr:0,brk:1,hand:0}}
+ if(c.think<=0||!c.target||c.target.dead){c.think=c.race?.8+Math.random()*1.2:2+Math.random()*3;let best=1e9;c.target=null;const rams=!c.race||Math.random()<.35+.18*G.diff;for(const o of[player,...ais])if(o!==c&&!o.dead&&rams){const dx=o.x-c.x,dz=o.z-c.z;if(c.race&&(dx*Math.sin(c.h)+dz*Math.cos(c.h)<-3||Math.hypot(dx,dz)>28))continue;const d=Math.hypot(dx,dz)*(o.isPlayer?.65:1)*(.7+Math.random()*.6);if(d<best){best=d;c.target=o}}}
+ if(c.back>0){c.back-=dt;if(c.race){const j=world.wr(c.idx+Math.round(8/world.ds)),e=world.wrapA(Math.atan2(world.LP[j].x-c.x,world.LP[j].z-c.z)-c.h);return{steer:clamp(e*2.5,-1,1),thr:0,brk:1,hand:0}}return{steer:c.backSide,thr:0,brk:1,hand:0}}
  c.slow=Math.abs(c.u)<2.5?(c.slow||0)+dt:0;if(c.slow>1.3){c.back=1.4;c.slow=0;c.backSide=Math.random()<.5?-1:1}
  if(c.gear<0&&c.u<.5)c.gear=1;
  const t=c.target,d=t?Math.hypot(t.x-c.x,t.z-c.z):1e9;let tx,tz,vmax=world.T.arena?27+G.diff*3:90;
  if(t&&(world.T.arena||d<45)){const lead=Math.min(d/30,1);tx=t.x+Math.sin(t.h)*t.u*lead;tz=t.z+Math.cos(t.h)*t.u*lead}
  else{const j=world.wr(c.idx+c.dir*Math.round((10+Math.abs(c.u)*.5)/world.ds));tx=world.LP[j].x;tz=world.LP[j].z}
- if(!world.T.arena){const a=world.wr(c.idx+c.dir*Math.round(Math.abs(c.u)*.5/world.ds));vmax=world.vp[a]*(.65+G.diff*.07)}
+ if(!world.T.arena){const a=world.wr(c.idx+c.dir*Math.round(Math.abs(c.u)*.5/world.ds));vmax=world.vp[a]*(c.pace||(.65+G.diff*.07))}
  const e=world.wrapA(Math.atan2(tx-c.x,tz-c.z)-c.h),sharp=Math.abs(e)>1.1;if(sharp)vmax=Math.min(vmax,13);
  let av=0;if(world.T.arena){const la=5+Math.abs(c.u)*.7,fx=c.x+Math.sin(c.h)*la,fz=c.z+Math.cos(c.h)*la;for(const o of world.obst){const dx=o.x-fx,dz=o.z-fz,dd=Math.hypot(dx,dz),rg=o.r+3.4;if(dd<rg)av+=(Math.sin(c.h)*dz-Math.cos(c.h)*dx>0?-1:1)*(1-dd/rg)*2.2}
   const rr=Math.hypot(c.x,c.z);if(rr>world.RA-14){const ec=world.wrapA(Math.atan2(-c.x,-c.z)-c.h);av+=clamp(-ec*2.4,-1,1)*clamp((rr-(world.RA-14))/10,0,1)}}
- const over=c.u-vmax;return{steer:clamp(-e*2.4+(c.pull||0)+av,-1,1),thr:over<0?(.75+G.diff*.08):0,brk:over>2?clamp(over*.1,0,.8):0,hand:0};
+ const over=c.u-vmax;return{steer:clamp(-e*2.4+(c.pull||0)+av,-1,1),thr:over<0?(c.race?.96:.75+G.diff*.08):0,brk:over>2?clamp(over*(c.race?.14:.1),0,c.race?1:.8):0,hand:0};
 }
 function crashStep(dt){
  const r=race;readInput(dt);r.t+=dt;
@@ -1248,12 +1250,13 @@ function stepRace(dt){
  const steps=Math.ceil(dt/.004),h=dt/steps;
  const inp=r.done?finishInput():go?In:{steer:In.steer,thr:0,brk:0,hand:0};
  const before=player.idx;
- for(let s=0;s<steps;s++){physics(player,inp,h);}
- if(!go){player.rpm=damp(player.rpm,950+In.thr*(player.def.redline-1800),8,dt);player.u=player.v=0}
+ const brawl=r.session==='brawl',aiIn=brawl?ais.map(c=>go?crashAI(c,dt):{steer:0,thr:0,brk:1,hand:0}):null;
+ for(let s=0;s<steps;s++){physics(player,inp,h);if(brawl){for(let n=0;n<ais.length;n++)physics(ais[n],aiIn[n],h);if(go&&s%2===0)collide()}}
+ if(!go){player.rpm=damp(player.rpm,950+In.thr*(player.def.redline-1800),8,dt);player.u=player.v=0;if(brawl)for(const c of ais){c.u=c.v=c.r=0}}
  let di=player.idx-before;if(di>world.N/2)di-=world.N;if(di<-world.N/2)di+=world.N;
  const loc=world.locate(player.x,player.z,player.idx);player.progress=(()=>{let s=loc.s;const base=Math.round((player.progress-s)/world.len);return base*world.len+s})();
- for(const c of ais)updateAI(c,dt,go);
- collide();
+ if(brawl){for(const c of ais){const l=world.locate(c.x,c.z,c.idx);let q=l.s;const base=Math.round((c.progress-q)/world.len);c.progress=base*world.len+q;if(c.dead){c.u*=1-dt*1.2;c.deadT+=dt}}if(player.dead){player.u*=1-dt*1.2;player.deadT=(player.deadT||0)+dt}}else for(const c of ais)updateAI(c,dt,go);
+ if(!brawl)collide();
  if(go)r.t+=dt;
  // Runden
  for(const c of[player,...ais]){const lap=Math.floor(c.progress/world.len)+1;
@@ -1263,9 +1266,9 @@ function stepRace(dt){
      if(bad)message('Zeit gestrichen',2);else if(!r.best||t<r.best){r.best=t;r.bestRec=r.rec;if(r.session!=='quali')store.set(ghostKey(),{time:t,data:r.rec});message('Bestzeit '+fmt(t),2.5);Audio_.beep(880,.3);
       if(ghost){ghost.data=r.rec;ghost.time=t}else if(G.mode==='time'){ghost={mesh:makeCar(player.def,G.liv[player.def.id],true),data:r.rec,time:t};scene.add(ghost.mesh)}}
      else message(fmt(t),2);
-     if(r.session==='race'&&G.mode==='race'&&lap===G.laps)message('Letzte Runde',2)}
+     if((r.session==='race'||brawl)&&(G.mode==='race'||G.mode==='brawl')&&lap===G.laps)message('Letzte Runde',2)}
     r.lapStart=(r.session==="race"&&lap===1)?0:r.t;r.rec=[]}
-   if(r.session==='race'&&G.mode==='race'&&lap>G.laps&&c.finished==null){c.finished=r.t;if(c.isPlayer&&!r.done){r.done=true;message('Ziel!',2);setTimeout(()=>{if(race===r&&state==='race')showResults()},2500)}}}}
+   if((r.session==='race'||brawl)&&(G.mode==='race'||G.mode==='brawl')&&lap>G.laps&&c.finished==null&&!c.dead){c.finished=r.t;if(c.isPlayer&&!r.done){r.done=true;message('Ziel!',2);setTimeout(()=>{if(race===r&&state==='race')showResults()},2500)}}}}
  if(r.session==='quali'&&Math.abs(loc.lat)>world.T.w+1.5)invalidate();
  // Aufzeichnung und Geist
  const lt=r.t-r.lapStart;
@@ -1274,8 +1277,9 @@ function stepRace(dt){
  // Warnungen
  const along=Math.sin(player.h)*world.tan[player.idx].x+Math.cos(player.h)*world.tan[player.idx].z;
  r.wrong=along<-.3&&player.u>3?r.wrong+dt:0;if(r.wrong>1.2)message('Falsche Richtung',.3);
+ if(brawl&&!r.done){if(player.dead){r.done=true;message('Totalschaden',2.5);setTimeout(()=>{if(race===r&&state==='race')showResults()},2600)}else if(ais.every(c=>c.dead)){r.done=true;message('Alle Gegner ausgeschieden!',2.5);setTimeout(()=>{if(race===r&&state==='race')showResults()},2600)}}
  pose(player,dt);ais.forEach(c=>pose(c,dt));
- tireFx(player,'p');ais.forEach((c,n)=>{c.slip=0;c.surface='asphalt';if(world.wet&&c.mesh.position.distanceTo(camera.position)<60)tireFx(c,'a'+n)});
+ tireFx(player,'p');if(brawl)damageFx(player);ais.forEach((c,n)=>{if(brawl){if(c.mesh.position.distanceTo(camera.position)<90){tireFx(c,'a'+n);damageFx(c)}return}c.slip=0;c.surface='asphalt';if(world.wet&&c.mesh.position.distanceTo(camera.position)<60)tireFx(c,'a'+n)});
  rumbleT-=dt;if(rumbleT<=0){rumbleT=.1;driveRumble()}
  if(player.surface!=='asphalt')shakeAmt=Math.max(shakeAmt,(player.surface==='curb'?.12:.18)*Math.min(Math.abs(player.u)/30,1));
  tutStep(dt);
@@ -1347,14 +1351,14 @@ function drawHUD(dt){
  const p=player,r=race;$('#hud').classList.toggle('hidden',state!=='race'&&state!=='pause');if(!r)return;
  for(const id of['info','tacho'])$('#'+id).style.display=S.hud?'':'none';$('#map').style.display=S.hud&&S.minimap?'':'none';
  const rank=ranking().indexOf(p)+1;
- $('#pos').innerHTML=r.session==='quali'?`Qualifying <b>P${qualiList().findIndex(e=>e.i<0)+1}</b> / ${r.qai.length+1}`:G.mode==='race'?`Platz <b>${rank}</b> / ${ais.length+1}`:G.mode==='time'?'Zeitfahren':'Freies Fahren';
- $('#lap').textContent=r.session==='quali'?(p.lap<1?'Anfahrt':`Runde ${Math.min(p.lap,G.qlaps)} / ${G.qlaps}${r.invalid?' · ungültig':''}`):G.mode==='race'?`Runde ${clamp(p.lap,1,G.laps)} / ${G.laps}`:`Runde ${Math.max(p.lap,1)}`;
+ $('#pos').innerHTML=r.session==='quali'?`Qualifying <b>P${qualiList().findIndex(e=>e.i<0)+1}</b> / ${r.qai.length+1}`:G.mode==='race'||G.mode==='brawl'?`Platz <b>${rank}</b> / ${ais.length+1}`:G.mode==='time'?'Zeitfahren':'Freies Fahren';
+ $('#lap').textContent=r.session==='quali'?(p.lap<1?'Anfahrt':`Runde ${Math.min(p.lap,G.qlaps)} / ${G.qlaps}${r.invalid?' · ungültig':''}`):G.mode==='race'||G.mode==='brawl'?`Runde ${clamp(p.lap,1,G.laps)} / ${G.laps}${G.mode==='brawl'?' · Zerstört '+p.kills:''}`:`Runde ${Math.max(p.lap,1)}`;
  if(r.session==='crash'){const left=G.crashTime?Math.max(0,G.crashTime-r.t):r.t;
   $('#pos').innerHTML=`Punkte <b>${p.score}</b>`;$('#lap').textContent=`${G.crashTime?'Restzeit':'Spielzeit'} · Zerstört ${p.kills}`;$('#time').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');
   $('#last').textContent=`${ais.filter(c=>!c.dead).length} Gegner fahren noch`;$('#best').textContent='';$('#delta').textContent='';
   $('#hp').innerHTML=G.invuln?'Unverwundbar':`Zustand ${Math.ceil(p.hp)} %<i><u style="width:${p.hp}%;background:${p.hp<30?'#c2402f':p.hp<60?'#d39a24':'#3f9a66'}"></u></i>`}
  else{const lt=p.lap>0?r.t-r.lapStart:0;$('#time').textContent=fmt(lt);$('#last').textContent='Letzte  '+fmt(r.last);$('#best').textContent='Beste  '+fmt(r.best);
- let dTxt='';if(r.bestRec&&p.lap>0){const s=p.progress-(p.lap-1)*world.len,n=r.bestRec.findIndex(q=>q[5]>=s);if(n>0&&s>20){const d=lt-r.bestRec[n][0];dTxt=(d>=0?'+':'−')+Math.abs(d).toFixed(2);$('#delta').style.color=d>0?'#e0715f':'#6cc08d'}}$('#delta').textContent=dTxt}
+ let dTxt='';if(r.bestRec&&p.lap>0){const s=p.progress-(p.lap-1)*world.len,n=r.bestRec.findIndex(q=>q[5]>=s);if(n>0&&s>20){const d=lt-r.bestRec[n][0];dTxt=(d>=0?'+':'−')+Math.abs(d).toFixed(2);$('#delta').style.color=d>0?'#e0715f':'#6cc08d'}}$('#delta').textContent=dTxt;if(r.session==='brawl')$('#hp').innerHTML=G.invuln?'Unverwundbar':`Zustand ${Math.ceil(p.hp)} %<i><u style="width:${p.hp}%;background:${p.hp<30?'#c2402f':p.hp<60?'#d39a24':'#3f9a66'}"></u></i>`}
  msgT-=dt;if(msgT<=0)$('#msg').textContent='';
  drawTacho(p);
  map.clearRect(0,0,300,300);const mp=trackPath(map,300,300,20);map.lineJoin='round';map.lineWidth=11;map.strokeStyle='rgba(0,0,0,.6)';map.stroke(mp);map.lineWidth=5;map.strokeStyle='#e8e6e0';map.stroke(mp);
@@ -1398,7 +1402,7 @@ function pauseGame(){if(state!=='race')return;state='pause';show('pause');layout
 function resumeGame(){state='race';show(null);down.clear();edges.clear();mouse.l=mouse.r=false;layoutTouch()}
 function toMenu(){state='menu';race=null;weekend=null;spawn();show('menu');$('#hud').classList.add('hidden');layoutTouch();buildMenu();if(device==='pad')moveFocus(1)}
 function showResults(){state='results';$('#again').textContent='Noch einmal';const list=ranking();$('#rtitle').textContent=list[0]===player?'Sieg!':`Platz ${list.indexOf(player)+1}`;
- $('#rbody').innerHTML='<table><tr><th>#</th><th>Fahrer</th><th>Zeit</th></tr>'+list.map((c,i)=>`<tr class="${c.isPlayer?'me':''}"><td>${i+1}</td><td>${c.isPlayer?'Du':'KI'} · Startnummer ${c.num}</td><td>${c.finished!=null?fmt(c.finished):'unterwegs'}</td></tr>`).join('')+`</table><p style="margin-top:10px">Deine schnellste Runde: <b>${fmt(Math.min(...race.times))}</b></p>`;show('results');layoutTouch();if(device==='pad')moveFocus(1)}
+ $('#rbody').innerHTML='<table><tr><th>#</th><th>Fahrer</th><th>Zeit</th></tr>'+list.map((c,i)=>`<tr class="${c.isPlayer?'me':''}"><td>${i+1}</td><td>${c.isPlayer?'Du':'KI'} · Startnummer ${c.num}</td><td>${c.finished!=null?fmt(c.finished):c.dead?'Ausgeschieden':'unterwegs'}${c.kills?' · '+c.kills+' zerstört':''}</td></tr>`).join('')+`</table><p style="margin-top:10px">Deine schnellste Runde: <b>${race.times.length?fmt(Math.min(...race.times)):'–'}</b></p>`;show('results');layoutTouch();if(device==='pad')moveFocus(1)}
 function saveSet(){store.set('set',S)}
 function openSettings(){settingsFrom=state;state='settings';show('settings');renderSettings();if(device==='pad')moveFocus(1)}
 function closeSettings(){rebinding=null;state=settingsFrom;if(resizeNeeded){resize();resizeNeeded=false}show(state);if(state==='pause'){computeLine(player.def)}if(S.touchmode==='tilt'&&device==='touch')askTilt();if(device==='pad')moveFocus(1)}
@@ -1443,7 +1447,7 @@ function buildLivery(){
  if(focus&&$('#'+focus))$('#'+focus).focus({preventScroll:true});
 }
 let step=0;
-const MODES=[['race','Rennen','Qualifying und Wettkampf'],['crash','Crash','Rammen ohne Strafen'],['time','Zeitfahren','Jage deine Bestzeit'],['free','Freie Fahrt','Ohne Druck üben']];
+const MODES=[['race','Rennen','Qualifying und Wettkampf'],['brawl','Ohne Regeln','Rennen mit Rammen und Schaden'],['crash','Crash','Rammen ohne Strafen'],['time','Zeitfahren','Jage deine Bestzeit'],['free','Freie Fahrt','Ohne Druck üben']];
 function setStep(n){step=(n+4)%4;buildMenu();$('#tray').scrollTop=0}
 function buildMenu(){
  const focusId=document.activeElement&&document.activeElement.id;
@@ -1463,10 +1467,11 @@ function buildMenu(){
  const ro=$('#raceopts');ro.innerHTML='';
  const add=(l,k,spec,re)=>ro.appendChild(optionEl(l,k,spec,G,()=>{store.set('game',G);if(re)rebuild()}).row);
  if(G.mode==='race'){add('Qualifying vorher','quali',true);add('Qualifying-Runden','qlaps',[1,5,1]);add('Rennrunden','laps',[1,10,1]);add('Gegner','opp',[1,7,1]);add('KI-Stärke','diff',[[0,'Anfänger'],[1,'Fortgeschritten'],[2,'Profi'],[3,'Meister']])}
+ if(G.mode==='brawl'){add('Rennrunden','laps',[1,10,1]);add('Gegner','opp',[1,7,1]);add('Aggressivität','diff',[[0,'Zahm'],[1,'Normal'],[2,'Wild'],[3,'Wahnsinn']])}
  if(G.mode==='crash'){add('Dauer','crashTime',[[120,'2 Minuten'],[180,'3 Minuten'],[300,'5 Minuten'],[0,'Endlos']]);add('Gegner','opp',[1,7,1]);add('Aggressivität','diff',[[0,'Zahm'],[1,'Normal'],[2,'Wild'],[3,'Wahnsinn']]);add('Gegner kehren zurück','respawn',true);add('Unverwundbar','invuln',true)}
  add('Tageszeit','time',[['morgen','Morgen'],['tag','Mittag'],['abend','Abend'],['nacht','Nacht']],true);
  add('Wetter','weather',[['klar','Klar'],['wolkig','Bewölkt'],['regen','Regen']],true);
- $('#start').textContent={race:'Rennen starten',crash:'Crash starten',time:'Zeitfahren',free:'Losfahren'}[G.mode];
+ $('#start').textContent={race:'Rennen starten',brawl:'Rennen starten',crash:'Crash starten',time:'Zeitfahren',free:'Losfahren'}[G.mode];
  if(focusId&&$('#'+focusId))$('#'+focusId).focus({preventScroll:true});
 }
 $('#start').onclick=()=>{if(!loading)startWeekend()};
