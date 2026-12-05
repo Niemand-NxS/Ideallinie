@@ -247,11 +247,11 @@ if(!G.gpDefault){G.track=3;G.gpDefault=true}
 
 /* ================= DATEN ================= */
 const CARS=[
- {id:'f1',name:'Formel 1',cls:'1000 PS · 800 kg',open:true,mass:800,hp:1000,power:'1000 PS',torque:540,redline:12000,gears:[3.0,2.3,1.85,1.55,1.34,1.19,1.08,1.0],final:4.84,ck:16,drive:'rwd',grip:2.15,cda:1.1,df:4.5,bk:4.8,vmax:94,steerV:2.0,soft:.3,wb:3.5,steer:0.3,r:.36,cyl:6,L:5.4,w:1.0,twf:.33,twr:.43,cam:[1.25,-.3],gripTxt:'2.15'},
- {id:'f2',name:'Formel 2',cls:'620 PS · 790 kg',open:true,mass:790,hp:620,power:'620 PS',torque:530,redline:8750,gears:[2.7,2.05,1.65,1.38,1.17,1.0],final:3.81,ck:15,drive:'rwd',grip:1.95,cda:1.0,df:3.2,bk:3.6,vmax:84,steerV:1.8,soft:.38,wb:3.14,steer:0.34,r:.35,cyl:6,L:5.0,w:.95,twf:.31,twr:.4,cam:[1.2,-.3]},
- {id:'gt3',name:'GT3',cls:'565 PS · Rennwagen',gt3:true,mass:1300,hp:565,power:'565 PS',torque:640,redline:8200,gears:[2.95,2.1,1.64,1.34,1.13,.96],final:3.9,ck:13.5,drive:'rwd',grip:1.6,cda:.88,df:2.8,bk:2.1,vmax:79,steerV:1.5,soft:.6,wb:2.7,steer:0.42,r:.35,cyl:8,
+ {id:'f1',name:'Formel 1',cls:'1000 PS · 800 kg',open:true,mass:800,hp:1000,power:'1000 PS',torque:540,redline:12000,gears:[3.0,2.3,1.85,1.55,1.34,1.19,1.08,1.0],final:4.84,ck:16,cgh:.27,wf:.45,bb:.66,drive:'rwd',grip:2.15,cda:1.1,df:4.5,bk:4.8,vmax:94,steerV:2.0,soft:.3,wb:3.5,steer:0.3,r:.36,cyl:6,L:5.4,w:1.0,twf:.33,twr:.43,cam:[1.25,-.3],gripTxt:'2.15'},
+ {id:'f2',name:'Formel 2',cls:'620 PS · 790 kg',open:true,mass:790,hp:620,power:'620 PS',torque:530,redline:8750,gears:[2.7,2.05,1.65,1.38,1.17,1.0],final:3.81,ck:15,cgh:.3,wf:.46,bb:.66,drive:'rwd',grip:1.95,cda:1.0,df:3.2,bk:3.6,vmax:84,steerV:1.8,soft:.38,wb:3.14,steer:0.34,r:.35,cyl:6,L:5.0,w:.95,twf:.31,twr:.4,cam:[1.2,-.3]},
+ {id:'gt3',name:'GT3',cls:'565 PS · Rennwagen',gt3:true,mass:1300,hp:565,power:'565 PS',torque:640,redline:8200,gears:[2.95,2.1,1.64,1.34,1.13,.96],final:3.9,ck:13.5,cgh:.5,wf:.5,bb:.66,drive:'rwd',grip:1.6,cda:.88,df:2.8,bk:2.1,vmax:79,steerV:1.5,soft:.6,wb:2.7,steer:0.42,r:.35,cyl:8,
   L:4.6,w:1.02,roof:1.25,belt:.84,nose:.63,deck:.93,cab:[-1.5,-.85,-.05,.85],cam:[1.12,.8]},
- {id:'super',name:'Supersportwagen',cls:'660 PS · Allrad',mass:1380,hp:660,power:'660 PS',torque:720,redline:8600,gears:[3.2,2.2,1.65,1.3,1.06,.88,.74],final:3.7,ck:12.5,drive:'awd',grip:1.4,cda:.70,df:2.1,bk:1.6,vmax:92,steerV:1.4,soft:1,wb:2.68,steer:0.5,r:.35,cyl:10,
+ {id:'super',name:'Supersportwagen',cls:'660 PS · Allrad',mass:1380,hp:660,power:'660 PS',torque:720,redline:8600,gears:[3.2,2.2,1.65,1.3,1.06,.88,.74],final:3.7,ck:12.5,cgh:.46,wf:.46,bb:.64,drive:'awd',grip:1.4,cda:.70,df:2.1,bk:1.6,vmax:92,steerV:1.4,soft:1,wb:2.68,steer:0.5,r:.35,cyl:10,
   L:4.55,w:1.01,roof:1.13,belt:.75,nose:.44,deck:.84,cab:[-1.05,-.35,.2,1.35],cam:[1.15,1.2]},
  {id:'sbike',name:'Superbike',cls:'215 PS · 250 kg',bike:true,mass:250,hp:215,power:'215 PS',torque:126,redline:14500,gears:[2.6,2.0,1.65,1.4,1.2,1.05],final:5.2,drive:'rwd',grip:1.32,cda:.33,df:0,bk:1.4,vmax:82,steerV:1.15,steerK:.55,inertia:1.9,soft:.2,wb:1.45,steer:.5,r:.31,cyl:4,L:2.1,w:.38,cam:[1.36,.2]},
  {id:'motogp',name:'MotoGP',cls:'290 PS · 227 kg',bike:true,mass:227,hp:290,power:'290 PS',torque:155,redline:17500,gears:[2.5,1.97,1.64,1.4,1.22,1.08],final:5.4,drive:'rwd',grip:1.55,cda:.32,df:.12,bk:1.6,vmax:94,steerV:1.3,steerK:.55,inertia:1.9,soft:.2,wb:1.45,steer:.5,r:.31,cyl:4,L:2.1,w:.38,cam:[1.36,.2]}];
@@ -916,7 +916,7 @@ function layoutTouch(){
   b.onpointerup=b.onpointercancel=e=>{if(e.pointerId===id){id=null;b.classList.remove('act');fill.style.height=0;fn(0)}};el.appendChild(b);return b};
  if(!S.autogas)btn('GAS','r',18,24,92,150,v=>touch.gas=v,true);
  btn('BREMSE','r',S.autogas?18:124,24,S.autogas?120:92,S.autogas?130:104,v=>touch.brk=v,true);
- btn('HAND-<br>BREMSE','r',22,188,84,56,v=>touch.hand=v);
+ if(!noHB(player&&player.def))btn('HAND-<br>BREMSE','r',22,188,84,56,v=>touch.hand=v);
  if(!S.auto){btn('GANG +','r',124,188,84,56,v=>v&&edges.add('up'));btn('GANG −','r',124,138,84,42,v=>v&&edges.add('down'))}
  const m=S.touchmode;
  if(m==='buttons'){btn('◀','l',18,34,100,110,v=>touch.l=v);btn('▶','l',132,34,100,110,v=>touch.r=v)}
@@ -940,8 +940,9 @@ function askTilt(){const D=window.DeviceOrientationEvent;if(D&&D.requestPermissi
 /* ================= FAHRPHYSIK ================= */
 let player=null,ais=[],ghost=null;
 function newCar(def,lv,isPlayer){const mesh_=makeCar(def,lv);scene.add(mesh_);return{def,num:lv.num,dmgU:mesh_.userData.dmg,hp:null,mesh:mesh_,isPlayer,x:0,z:0,y:0,h:0,u:0,v:0,r:0,gear:1,rpm:900,shiftT:0,thr:0,brk:0,steer:0,delta:0,ax:0,ay:0,slip:0,idx:0,progress:0,lap:0,spin:0,surface:'asphalt',finished:null,pitch:0,roll:0}}
+const noHB=d=>!!(d&&(d.open||d.gt3));
 function physics(p,inp,dt){
- const d=p.def,g=9.81,m=d.mass,L=d.wb,a=L*.48,b=L*.52,h=d.bike?.55:.46,Iz=m*a*b*1.12*(d.inertia||1);
+ const d=p.def,hb=noHB(d)?0:inp.hand,g=9.81,m=d.mass,L=d.wb,wf=d.wf||.52,a=L*(1-wf),b=L*wf,h=d.bike?.55:d.cgh||.46,Iz=m*a*b*1.12*(d.inertia||1);
  const loc=world.locate(p.x,p.z,p.idx),T=world.T,i=loc.i,al=Math.abs(loc.lat),wl=loc.lat>0?world.wallL[i]:world.wallR[i];
  let surf='asphalt';if(!T.arena&&al>T.w){if(world.curb[i]&&al<T.w+1.3)surf='curb';else if(world.gravel[i]===Math.sign(loc.lat)&&al>T.w+1.5)surf='gravel';else surf='grass'}p.surface=surf;
  const wet=world.wet?.72:1,mu=d.grip*{asphalt:wet,curb:wet*.9,grass:.52*(world.wet?.8:1),gravel:.55}[surf];
@@ -971,13 +972,13 @@ function physics(p,inp,dt){
  const maxF=mu*Ff0,maxR=mu*Fr0*1.06;
  const fShare=d.drive==='fwd'?1:d.drive==='awd'?.4:0;let Dxf=Fd*fShare,Dxr=Fd*(1-fShare);
  let spin=0;p.tcOn=false;
- const trac=(F,mx)=>{if(Math.abs(F)<=mx*.9)return[F,Math.abs(F)/mx];if(S.tcs){p.tcOn=thr>.2;return[Math.sign(F)*mx*.9,.55]}spin=Math.max(spin,clamp(Math.abs(F)/mx-1,0,1));return[Math.sign(F)*mx*.86,.93]};
+ const trac=(F,mx)=>{const lim=S.tcs?.74:.9;if(Math.abs(F)<=mx*lim)return[F,Math.abs(F)/mx];if(S.tcs){p.tcOn=thr>.2;return[Math.sign(F)*mx*.74,.62]}spin=Math.max(spin,clamp(Math.abs(F)/mx-1,0,1));return[Math.sign(F)*mx*.86,.93]};
  let[xf,uf]=Dxf?trac(Dxf,maxF):[0,0],[xr,ur]=Dxr?trac(Dxr,maxR):[0,0];
  p.spin=damp(p.spin,spin,8,dt);
  const dir=Math.abs(p.u)>.3?Math.sign(p.u):0,Bt=brk*m*g*d.bk;p.absOn=false;let lock=0;
  const brake=(F,mx)=>{if(F<=mx*.95)return[F,F/mx*.8];if(S.abs){p.absOn=true;return[mx*.95,.55]}lock=1;return[mx*.82,.92]};
- if(brk>.02){const[bf,qf]=brake(Bt*(d.bike?.82:.62),maxF),[br,qr]=brake(Bt*(d.bike?.18:.38),maxR);xf-=bf*dir;xr-=br*dir;uf=Math.max(uf,qf);ur=Math.max(ur,qr);if(!dir){p.u*=1-Math.min(1,brk*12*dt)}}
- if(inp.hand&&spd>.5){xr=-maxR*.7*dir;ur=.94}
+ if(brk>.02){const[bf,qf]=brake(Bt*(d.bike?.82:d.bb||.68),maxF),[br,qr]=brake(Bt*(d.bike?.18:1-(d.bb||.68)),maxR);xf-=bf*dir;xr-=br*dir;uf=Math.max(uf,qf);ur=Math.max(ur,qr);if(!dir){p.u*=1-Math.min(1,brk*12*dt)}}
+ if(hb&&spd>.5){xr=-maxR*.7*dir;ur=.94}
  // Querkräfte
  const den=Math.max(spd,3.5),sg=p.u>=0?1:-1;
  const sf=Math.atan2(p.v+a*p.r,den)-dl*sg,sr=Math.atan2(p.v-b*p.r,den);
@@ -990,14 +991,14 @@ function physics(p,inp,dt){
  const Fy=Fyf*Math.cos(dl)+xf*Math.sin(dl)+Fyr;
  let Mz=a*(Fyf*Math.cos(dl)+xf*Math.sin(dl))-b*Fyr;
  p.escOn=false;
- if((S.esc||d.bike)&&spd>8&&!inp.hand&&p.u>0){const ym=mu*(g+p.u*p.u*aero(d)*.8)/spd,rd=clamp(p.u*dl/(L*(1+p.u*p.u*.0011/d.steerV)),-ym,ym),e=p.r-rd;if(Math.abs(e)>.14){Mz-=(e-Math.sign(e)*.14)*Iz*5;p.escOn=true;p.v*=1-dt*.8}}
+ if((S.esc||d.bike)&&spd>8&&!hb&&p.u>0){const ym=mu*(g+p.u*p.u*aero(d)*.8)/spd,rd=clamp(p.u*dl/(L*(1+p.u*p.u*.0011/d.steerV)),-ym,ym),e=p.r-rd;if(Math.abs(e)>.14){Mz-=(e-Math.sign(e)*.14)*Iz*5;p.escOn=true;p.v*=1-dt*.8}}
  const du=Fx/m+p.v*p.r,dv=Fy/m-p.u*p.r;
  p.ax=damp(p.ax,Fx/m,9,dt);p.ay=damp(p.ay,Fy/m,9,dt);
  p.u+=du*dt;p.v+=dv*dt;p.r+=Mz/Iz*dt;
  const kin=1-smooth(1.5,7,Math.abs(p.u));
  if(kin>0){const rk=p.u*Math.tan(dl)/L;p.r=damp(p.r,rk,14*kin,dt);p.v=damp(p.v,rk*b,14*kin,dt)}
  if(spd<.25&&thr<.05&&Math.abs(slope)<.09){p.u*=.9;p.v*=.9;p.r*=.9}
- p.slip=Math.max(Math.abs(spd>4?sr:0)*5,Math.abs(spd>4?sf:0)*3.5,p.spin*1.2,lock*.9,inp.hand&&spd>5?.7:0);p.lock=lock;
+ p.slip=Math.max(Math.abs(spd>4?sr:0)*5,Math.abs(spd>4?sf:0)*3.5,p.spin*1.2,lock*.9,hb&&spd>5?.7:0);p.lock=lock;
  }
  // Bewegung
  p.h+=p.r*dt;const s=Math.sin(p.h),c=Math.cos(p.h);
@@ -1382,9 +1383,9 @@ function tutStep(dt){if(tut.step<0||tut.step>2||race.count>0)return;const ok=tut
 function updateHints(){
  const e=$('#hints');e.classList.toggle('hidden',!S.hints||device==='touch'||state==='race'&&race&&race.t>14&&tut.step<0);
  const k=a=>`<kbd>${keyName(KEYS[a][0]||'?')}</kbd>`,h=(a,b)=>`<span>${a} ${b}</span>`;let l;
- if(state==='race')l={key:[h(k('gas')+k('brake'),'Gas/Bremse'),h(k('left')+k('right'),'Lenken'),h(k('hand'),'Handbremse'),h(k('cam'),'Kamera'),h(k('reset'),'Zurücksetzen'),...(S.auto?[]:[h(k('down')+k('up'),'Schalten')]),h(k('pause'),'Pause')],
-  mouse:[h('<kbd>Maus ↔</kbd>','Lenken'),h('<kbd>LMT</kbd><kbd>RMT</kbd>','Gas/Bremse'),h('<kbd>MMT</kbd>','Handbremse'),...(S.auto?[]:[h('<kbd>Rad</kbd>','Schalten')]),h(k('cam'),'Kamera'),h(k('pause'),'Pause')],
-  pad:[h('<kbd>RT</kbd><kbd>LT</kbd>','Gas/Bremse'),h('<kbd class="round">L</kbd>','Lenken'),h('<kbd class="round">A</kbd>','Handbremse'),h('<kbd class="round">Y</kbd>','Kamera'),h('<kbd>View</kbd>','Zurücksetzen'),...(S.auto?[]:[h('<kbd class="round">X</kbd><kbd class="round">B</kbd>','Schalten')]),h('<kbd>Menü</kbd>','Pause')],touch:[]}[device];
+ if(state==='race')l={key:[h(k('gas')+k('brake'),'Gas/Bremse'),h(k('left')+k('right'),'Lenken'),...(noHB(player&&player.def)?[]:[h(k('hand'),'Handbremse')]),h(k('cam'),'Kamera'),h(k('reset'),'Zurücksetzen'),...(S.auto?[]:[h(k('down')+k('up'),'Schalten')]),h(k('pause'),'Pause')],
+  mouse:[h('<kbd>Maus ↔</kbd>','Lenken'),h('<kbd>LMT</kbd><kbd>RMT</kbd>','Gas/Bremse'),...(noHB(player&&player.def)?[]:[h('<kbd>MMT</kbd>','Handbremse')]),...(S.auto?[]:[h('<kbd>Rad</kbd>','Schalten')]),h(k('cam'),'Kamera'),h(k('pause'),'Pause')],
+  pad:[h('<kbd>RT</kbd><kbd>LT</kbd>','Gas/Bremse'),h('<kbd class="round">L</kbd>','Lenken'),...(noHB(player&&player.def)?[]:[h('<kbd class="round">A</kbd>','Handbremse')]),h('<kbd class="round">Y</kbd>','Kamera'),h('<kbd>View</kbd>','Zurücksetzen'),...(S.auto?[]:[h('<kbd class="round">X</kbd><kbd class="round">B</kbd>','Schalten')]),h('<kbd>Menü</kbd>','Pause')],touch:[]}[device];
  else l=device==='pad'?[h('<kbd>✚</kbd>','Wählen / Regler'),h('<kbd class="round">A</kbd>','Bestätigen'),h('<kbd class="round">B</kbd>','Zurück'),state==='settings'?h('<kbd>LB</kbd><kbd>RB</kbd>','Reiter'):state==='menu'?h('<kbd>LB</kbd><kbd>RB</kbd>','Schritt')+h('<kbd>Menü</kbd>','Start'):h('<kbd>Menü</kbd>','Start')]:[h('<kbd>↑</kbd><kbd>↓</kbd>','Wählen'),h('<kbd>Enter</kbd>','Bestätigen'),h('<kbd>Esc</kbd>','Zurück')];
  e.innerHTML=l.join('');
 }
