@@ -1402,8 +1402,11 @@ function pauseGame(){if(state!=='race')return;state='pause';show('pause');layout
 function resumeGame(){state='race';show(null);down.clear();edges.clear();mouse.l=mouse.r=false;layoutTouch()}
 function toMenu(){state='menu';race=null;weekend=null;spawn();show('menu');$('#hud').classList.add('hidden');layoutTouch();buildMenu();if(device==='pad')moveFocus(1)}
 function estFinish(c){const r=race,left=Math.max(0,G.laps*world.len-c.progress),v=Math.max(c.progress/Math.max(r.t-5,1),8);return r.t+left/v}
-function showResults(){state='results';$('#again').textContent='Noch einmal';const list=ranking();let prevT=0;for(const c of list){if(c.finished!=null)prevT=c.finished;else if(!c.dead){c.est=Math.max(estFinish(c),prevT+.35);prevT=c.est}}$('#rtitle').textContent=list[0]===player?'Sieg!':`Platz ${list.indexOf(player)+1}`;
- $('#rbody').innerHTML='<table><tr><th>#</th><th>Fahrer</th><th>Zeit</th></tr>'+list.map((c,i)=>`<tr class="${c.isPlayer?'me':''}"><td>${i+1}</td><td>${c.isPlayer?'Du':'KI'} · Startnummer ${c.num}</td><td>${c.finished!=null?fmt(c.finished):c.dead?'Ausgeschieden':'≈ '+fmt(c.est)}${c.kills?' · '+c.kills+' zerstört':''}</td></tr>`).join('')+`</table><p style="margin-top:10px">Deine schnellste Runde: <b>${race.times.length?fmt(Math.min(...race.times)):'–'}</b></p>`;show('results');layoutTouch();if(device==='pad')moveFocus(1)}
+function fillResults(){const list=ranking();let prevT=0;for(const c of list){if(c.finished!=null)prevT=c.finished;else if(!c.dead){c.est=Math.max(estFinish(c),prevT+.35);prevT=c.est}}$('#rtitle').textContent=list[0]===player?'Sieg!':`Platz ${list.indexOf(player)+1}`;
+ $('#rbody').innerHTML='<table><tr><th>#</th><th>Fahrer</th><th>Zeit</th></tr>'+list.map((c,i)=>`<tr class="${c.isPlayer?'me':''}"><td>${i+1}</td><td>${c.isPlayer?'Du':'KI'} · Startnummer ${c.num}</td><td>${c.finished!=null?fmt(c.finished):c.dead?'Ausgeschieden':'≈ '+fmt(c.est)}${c.kills?' · '+c.kills+' zerstört':''}</td></tr>`).join('')+`</table><p style="margin-top:10px">Deine schnellste Runde: <b>${race.times.length?fmt(Math.min(...race.times)):'–'}</b></p>`;return list.some(c=>c.finished==null&&!c.dead)}
+let resT=0;
+function showResults(){state='results';$('#again').textContent='Noch einmal';resT=.4;fillResults();show('results');layoutTouch();if(device==='pad')moveFocus(1)}
+function liveResults(dt){if(!race||race.session==='crash'||race.session==='quali'||!race.done)return;resT-=dt;if(resT<=0){resT=.4;if(!race.resFinal){if(!fillResults())race.resFinal=true}}}
 function saveSet(){store.set('set',S)}
 function openSettings(){settingsFrom=state;state='settings';show('settings');renderSettings();if(device==='pad')moveFocus(1)}
 function closeSettings(){rebinding=null;state=settingsFrom;if(resizeNeeded){resize();resizeNeeded=false}show(state);if(state==='pause'){computeLine(player.def)}if(S.touchmode==='tilt'&&device==='touch')askTilt();if(device==='pad')moveFocus(1)}
@@ -1493,7 +1496,7 @@ function frame(now){
  const raw=(now-lastT)/1000,dt=clamp(raw,.001,.05);lastT=now;const t=now/1000;
  pollPad(dt);
  if(loading||!world||!player)return;
- if(state==='race')stepRace(dt);else if(state==='results'){stepRace(dt)}
+ if(state==='race')stepRace(dt);else if(state==='results'){stepRace(dt);liveResults(dt)}
  else if(state==='menu')pose(player,dt);
  edges.clear();
  if(state!=='pause')updateDebris(dt);
