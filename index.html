@@ -247,11 +247,11 @@ if(!G.gpDefault){G.track=3;G.gpDefault=true}
 
 /* ================= DATEN ================= */
 const CARS=[
- {id:'f1',name:'Formel 1',cls:'1000 PS · 800 kg',open:true,mass:800,hp:1000,power:'1000 PS',torque:590,redline:12000,gears:[3.0,2.3,1.85,1.55,1.34,1.19,1.08,1.0],final:4.84,drive:'rwd',grip:1.7,cda:1.1,df:4.5,bk:4.8,vmax:94,steerV:1.4,soft:.3,wb:3.5,steer:.46,r:.36,cyl:6,L:5.4,w:1.0,twf:.33,twr:.43,cam:[1.25,-.3],gripTxt:'1.70'},
- {id:'f2',name:'Formel 2',cls:'620 PS · 790 kg',open:true,mass:790,hp:620,power:'620 PS',torque:530,redline:8750,gears:[2.7,2.05,1.65,1.38,1.17,1.0],final:3.81,drive:'rwd',grip:1.48,cda:1.0,df:3.2,bk:3.6,vmax:84,steerV:1.25,soft:.38,wb:3.14,steer:.5,r:.35,cyl:6,L:5.0,w:.95,twf:.31,twr:.4,cam:[1.2,-.3]},
- {id:'gt3',name:'GT3',cls:'565 PS · Rennwagen',gt3:true,mass:1300,hp:565,power:'565 PS',torque:640,redline:8200,gears:[2.95,2.1,1.64,1.34,1.13,.96],final:3.9,drive:'rwd',grip:1.4,cda:.88,df:2.8,bk:2.1,vmax:79,steerV:1.12,soft:.6,wb:2.7,steer:.55,r:.35,cyl:8,
+ {id:'f1',name:'Formel 1',cls:'1000 PS · 800 kg',open:true,mass:800,hp:1000,power:'1000 PS',torque:540,redline:12000,gears:[3.0,2.3,1.85,1.55,1.34,1.19,1.08,1.0],final:4.84,ck:16,drive:'rwd',grip:2.15,cda:1.1,df:4.5,bk:4.8,vmax:94,steerV:2.0,soft:.3,wb:3.5,steer:0.3,r:.36,cyl:6,L:5.4,w:1.0,twf:.33,twr:.43,cam:[1.25,-.3],gripTxt:'2.15'},
+ {id:'f2',name:'Formel 2',cls:'620 PS · 790 kg',open:true,mass:790,hp:620,power:'620 PS',torque:530,redline:8750,gears:[2.7,2.05,1.65,1.38,1.17,1.0],final:3.81,ck:15,drive:'rwd',grip:1.95,cda:1.0,df:3.2,bk:3.6,vmax:84,steerV:1.8,soft:.38,wb:3.14,steer:0.34,r:.35,cyl:6,L:5.0,w:.95,twf:.31,twr:.4,cam:[1.2,-.3]},
+ {id:'gt3',name:'GT3',cls:'565 PS · Rennwagen',gt3:true,mass:1300,hp:565,power:'565 PS',torque:640,redline:8200,gears:[2.95,2.1,1.64,1.34,1.13,.96],final:3.9,ck:13.5,drive:'rwd',grip:1.6,cda:.88,df:2.8,bk:2.1,vmax:79,steerV:1.5,soft:.6,wb:2.7,steer:0.42,r:.35,cyl:8,
   L:4.6,w:1.02,roof:1.25,belt:.84,nose:.63,deck:.93,cab:[-1.5,-.85,-.05,.85],cam:[1.12,.8]},
- {id:'super',name:'Supersportwagen',cls:'660 PS · Allrad',mass:1380,hp:660,power:'660 PS',torque:720,redline:8600,gears:[3.2,2.2,1.65,1.3,1.06,.88,.74],final:3.7,drive:'awd',grip:1.28,cda:.70,df:2.1,bk:1.6,vmax:92,steerV:1,soft:1,wb:2.68,steer:.55,r:.35,cyl:10,
+ {id:'super',name:'Supersportwagen',cls:'660 PS · Allrad',mass:1380,hp:660,power:'660 PS',torque:720,redline:8600,gears:[3.2,2.2,1.65,1.3,1.06,.88,.74],final:3.7,ck:12.5,drive:'awd',grip:1.4,cda:.70,df:2.1,bk:1.6,vmax:92,steerV:1.4,soft:1,wb:2.68,steer:0.5,r:.35,cyl:10,
   L:4.55,w:1.01,roof:1.13,belt:.75,nose:.44,deck:.84,cab:[-1.05,-.35,.2,1.35],cam:[1.15,1.2]},
  {id:'sbike',name:'Superbike',cls:'215 PS · 250 kg',bike:true,mass:250,hp:215,power:'215 PS',torque:126,redline:14500,gears:[2.6,2.0,1.65,1.4,1.2,1.05],final:5.2,drive:'rwd',grip:1.32,cda:.33,df:0,bk:1.4,vmax:82,steerV:1.15,steerK:.55,inertia:1.9,soft:.2,wb:1.45,steer:.5,r:.31,cyl:4,L:2.1,w:.38,cam:[1.36,.2]},
  {id:'motogp',name:'MotoGP',cls:'290 PS · 227 kg',bike:true,mass:227,hp:290,power:'290 PS',torque:155,redline:17500,gears:[2.5,1.97,1.64,1.4,1.22,1.08],final:5.4,drive:'rwd',grip:1.55,cda:.32,df:.12,bk:1.6,vmax:94,steerV:1.3,steerK:.55,inertia:1.9,soft:.2,wb:1.45,steer:.5,r:.31,cyl:4,L:2.1,w:.38,cam:[1.36,.2]}];
@@ -972,7 +972,7 @@ function physics(p,inp,dt){
  // Querkräfte
  const den=Math.max(spd,3.5),sg=p.u>=0?1:-1;
  const sf=Math.atan2(p.v+a*p.r,den)-dl*sg,sr=Math.atan2(p.v-b*p.r,den);
- const tire=s=>Math.sin(1.45*Math.atan(surf==='gravel'||surf==='grass'?7*s:11.5*s));
+ const ck=d.ck||11.5,tire=s=>Math.sin(1.45*Math.atan(surf==='gravel'||surf==='grass'?7*s:ck*s));
  const Fyf=-tire(sf)*maxF*Math.sqrt(Math.max(0,1-uf*uf*.9)),Fyr=-tire(sr)*maxR*Math.sqrt(Math.max(0,1-ur*ur*.93));
  const j=world.wr(i+1),k=world.wr(i-1),slope=(world.P[j].y-world.P[k].y)/(2*world.ds),fx=Math.sin(p.h),fz=Math.cos(p.h),align=fx*world.tan[i].x+fz*world.tan[i].z;
  const rough={asphalt:.013,curb:.02,grass:.07,gravel:.28}[surf];
@@ -1199,7 +1199,7 @@ function pose(c,dt){
  u.body.rotation.set(c.pitch*c.def.soft,0,c.roll*c.def.soft);u.body.position.y=(Math.random()-.5)*bumpy*Math.min(sp/15,1);
  if(u.lean){c.lean=damp(c.lean||0,sp>2?clamp(-Math.atan(c.ay/9.81),-1.05,1.05):0,7,dt);u.lean.rotation.z=c.lean;u.rider.position.x=-c.lean*.09;if(u.contact)u.contact.position.x=-Math.sin(c.lean)*.45}
  if(u.contact)u.contact.visible=S.ao;
- const rollSpeed=c.u/c.def.r;for(const w of u.wheels){if(!(c.lock&&c.isPlayer))w.spin.rotation.x+=(rollSpeed+(c.spin||0)*(w.front?0:40))*dt;if(w.front)w.steer.rotation.y=c.delta}
+ const rollSpeed=c.u/c.def.r;for(const w of u.wheels){if(!(c.lock&&c.isPlayer))w.spin.rotation.x+=(rollSpeed+(c.spin||0)*(w.front?0:40))*dt;if(w.front){const dl=c.delta,tl=Math.tan(Math.abs(dl)),hx=Math.abs(w.steer.position.x),Lw=c.def.wb;let a_=dl;if(tl>.004&&!c.def.bike){const R=Lw/tl,inner=Math.sign(dl)===Math.sign(w.steer.position.x);a_=Math.sign(dl)*Math.atan(Lw/(inner?Math.max(R-hx,Lw*.3):R+hx))}w.steer.rotation.y=a_}}
  u.tail.emissiveIntensity=c.brk>.1?5:world.night?1.2:.35;u.head.emissiveIntensity=world.night?7:world.wet?2:.4;
 }
 const tmpC={spark:col('#ffb347'),fire:col('#ff6a12'),soot:col('#1c1a19'),smoke:col('#c9c9c9'),dirt:col('#7c6a45'),sand:col('#b9a57d'),spray:col('#aab4bd')};
