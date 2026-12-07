@@ -112,6 +112,7 @@ kbd{display:inline-block;min-width:19px;text-align:center;border:1px solid var(-
 @media (hover:none){#rkeys{display:none}}
 @media (max-width:900px){#ticket{display:none}.modes{grid-template-columns:repeat(2,1fr)}#steps{order:-1;flex-basis:100%;min-width:0}#steps small{display:none}#steps b{font-size:18px}#actions{flex:1;margin-top:8px}#start{flex:1;min-width:0}#tray{height:34vh}.setgrid{grid-template-columns:1fr}#tabs{flex-direction:row;overflow-x:auto;border-right:0;padding:0}}
 @media (max-height:520px){.brand h1{font-size:22px}.brand small{display:none}#ticket{width:230px;top:8px}#ticket .stat,#tkcar em{display:none}#tray{height:34vh}#steps b{font-size:16px}#steps small{display:none}button.primary{font-size:16px}#dock{padding-bottom:30px}#map{width:100px;height:100px}#hints{font-size:11px;bottom:3px}#info{transform:scale(.8);transform-origin:top left}.panel h2{font-size:20px;padding:8px 20px}}
+section[data-step="1"]{display:flex;gap:14px;align-items:flex-start}section[data-step="1"][hidden],section[data-step="1"].hidden{display:none}section[data-step="1"] .cards{flex:1 1 0;min-width:0}@media(max-width:720px){section[data-step="1"]{flex-direction:column}#recs{width:100%}}#recs{flex:0 0 300px;max-height:190px;overflow:auto;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}#recs b{font:700 1.3rem var(--disp);letter-spacing:.04em;display:block;margin-bottom:6px}#recs em{color:var(--mut);font-style:normal}#recs ol{margin:0;padding:0;list-style:none;counter-reset:r}#recs li{display:grid;grid-template-columns:2ch 1fr auto;gap:8px;padding:4px 0;font-size:13px;border-top:1px solid var(--line);counter-increment:r}#recs li:before{content:counter(r);color:var(--mut)}#recs li.me{color:var(--amber)}#recs li b{margin:0;font:600 1rem monospace;display:inline}
 </style>
 </head>
 <body>
@@ -135,7 +136,7 @@ kbd{display:inline-block;min-width:19px;text-align:center;border:1px solid var(-
  <div id="dock">
   <div id="tray">
    <section data-step="0"><div class="modes" id="modes"></div><div class="grid2" id="raceopts"></div></section>
-   <section data-step="1"><div class="cards" id="tracks"></div></section>
+   <section data-step="1"><div class="cards" id="tracks"></div><div id="recs"></div></section>
    <section data-step="2"><div class="cards" id="cars"></div></section>
    <section data-step="3"><div id="livery"></div></section>
   </div>
@@ -182,6 +183,16 @@ function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-
 const fbm=(x,y)=>vnoise(x,y)*.55+vnoise(x*2.1,y*2.1)*.28+vnoise(x*4.3,y*4.3)*.17;
 const store={get(k,d){try{const v=localStorage.getItem('nxs_race_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nxs_race_'+k,JSON.stringify(v))}catch(e){}}};
 const fmt=t=>t==null||!isFinite(t)?'–:––.–––':Math.floor(t/60)+':'+(t%60).toFixed(3).padStart(6,'0');
+
+/* ===== NxS Rekorde (Firebase Firestore, REST) ===== */
+const NXS_FB={key:'AIzaSyCiMQjFS-J8J8yQKyBiod51qoAEccQjCGM',base:'https://firestore.googleapis.com/v1/projects/hub-infos/databases/(default)/documents/'};
+const BOARDS=['waldpark','kuestenring','alpenpass','nuerburgring-gp','nordschleife'];
+const board=i=>'ideallinie-'+BOARDS[i];
+async function recTop(i,n=10){try{const r=await fetch(NXS_FB.base+'boards/'+board(i)+':runQuery?key='+NXS_FB.key,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'entries'}],orderBy:[{field:{fieldPath:'value'},direction:'ASCENDING'}],limit:n}})});if(!r.ok)throw 0;return(await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields;return{name:f.name.stringValue,value:+(f.value.doubleValue??f.value.integerValue),meta:f.meta?f.meta.stringValue:''}})}catch(e){return null}}
+async function recSend(i,name,value,meta){try{const r=await fetch(NXS_FB.base+'boards/'+board(i)+'/entries?key='+NXS_FB.key,{method:'POST',body:JSON.stringify({fields:{name:{stringValue:name},value:{doubleValue:value},meta:{stringValue:meta},t:{timestampValue:new Date().toISOString()}}})});return r.ok}catch(e){return false}}
+function recName(){return new Promise(res=>{const n=store.get('nxs_name','');if(n)return res(n);const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.7);display:grid;place-items:center';d.innerHTML='<form style="background:var(--panel2);border:1px solid var(--line2);padding:22px;border-radius:6px;display:grid;gap:12px;width:min(340px,90vw)"><b style="font:700 1.5rem var(--disp)">Neue Rekordzeit</b><span style="color:var(--mut)">Unter welchem Namen soll sie in der Rangliste stehen?</span><input maxlength="16" required placeholder="Name" style="padding:10px;background:var(--bg);color:var(--tx);border:1px solid var(--line2);border-radius:4px"><div style="display:flex;gap:10px"><button class="primary" type="submit">Eintragen</button><button type="button">Nicht eintragen</button></div></form>';document.body.appendChild(d);const inp=d.querySelector('input');inp.focus();d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=inp.value.trim().slice(0,16);if(!v)return;store.set('nxs_name',v);d.remove();res(v)};d.querySelector('button[type=button]').onclick=()=>{d.remove();res(null)}})}
+async function recLap(t){if(G.track===ARENA||!isFinite(t)||t<15||t>1800)return;const k='pb_'+G.track,old=store.get(k,null);if(old&&t>=old)return;store.set(k,t);const name=await recName();if(!name)return;if(await recSend(G.track,name,t,CARS[G.car].name))message('Rekordliste: '+fmt(t),2.5)}
+async function renderRecs(){const el=$('#recs');if(!el)return;const i=G.track;if(i===ARENA){el.innerHTML='';return}el.innerHTML='<b>Rekorde · '+TRACKS[i].name+'</b><em>lädt …</em>';const l=await recTop(i);if(i!==G.track)return;const me=store.get('nxs_name','');el.innerHTML='<b>Rekorde · '+TRACKS[i].name+'</b>'+(l===null?'<em>Rangliste gerade nicht erreichbar</em>':l.length?'<ol>'+l.map(x=>'<li'+(x.name===me?' class="me"':'')+'><span>'+x.name.replace(/[<&>]/g,'')+'</span><b>'+fmt(x.value)+'</b></li>').join('')+'</ol>':'<em>Noch kein Eintrag. Fahre die erste Zeit!</em>')}
 const isTouchDev=matchMedia('(pointer:coarse)').matches;
 
 /* ================= EINSTELLUNGEN ================= */
@@ -1282,7 +1293,7 @@ function stepRace(dt){
   if(lap>c.lap&&c.progress>=0){c.lap=lap;
    if(c.isPlayer){if(lap>1){const t=r.t-r.lapStart,bad=r.invalid;r.last=t;r.times.push(t);r.invalid=false;
      if(r.session==='quali'&&!r.done){if(!bad)r.qtimes.push(t);if(lap>G.qlaps){r.done=true;setTimeout(()=>{if(race===r&&state==='race')showQuali()},1500)}}
-     if(bad)message('Zeit gestrichen',2);else if(!r.best||t<r.best){r.best=t;r.bestRec=r.rec;if(r.session!=='quali')store.set(ghostKey(),{time:t,data:r.rec});message('Bestzeit '+fmt(t),2.5);Audio_.beep(880,.3);
+     if(bad)message('Zeit gestrichen',2);else if(!r.best||t<r.best){recLap(t);r.best=t;r.bestRec=r.rec;if(r.session!=='quali')store.set(ghostKey(),{time:t,data:r.rec});message('Bestzeit '+fmt(t),2.5);Audio_.beep(880,.3);
       if(ghost){ghost.data=r.rec;ghost.time=t}else if(G.mode==='time'){ghost={mesh:makeCar(player.def,G.liv[player.def.id],true),data:r.rec,time:t};scene.add(ghost.mesh)}}
      else message(fmt(t),2);
      if((r.session==='race'||brawl)&&(G.mode==='race'||G.mode==='brawl')&&lap===G.laps)message('Letzte Runde',2)}
@@ -1482,7 +1493,7 @@ function buildMenu(){
  seg($('#modes'),idx(MODES),m=>G.mode===m[0],m=>{G.mode=m[0];const t=G.mode==='crash'?ARENA:G.track===ARENA?3:G.track;if(t!==G.track){G.track=t;rebuild()}},m=>`<b>${m[1]}</b><span>${m[2]}</span>`);
  const tl=idx(TRACKS).filter(([t])=>!t.arena||G.mode==='crash');if(G.mode==='crash')tl.unshift(tl.pop());
  seg($('#tracks'),tl,(_,i)=>G.track===i,(_,i)=>{if(G.track!==i){G.track=i;rebuild()}},t=>`<canvas width="240" height="112"></canvas><b>${t.name}</b><span>${t.info}</span>`);
- document.querySelectorAll('#tracks canvas').forEach((c,i)=>outline(c,tl[i][0]));
+ document.querySelectorAll('#tracks canvas').forEach((c,i)=>outline(c,tl[i][0]));renderRecs();
  seg($('#cars'),idx(CARS),(_,i)=>G.car===i,(_,i)=>{if(G.car!==i){G.car=i;spawn()}},(c,i)=>`<div class="num">${G.liv[c.id].num}</div><b>${c.name}</b><span>${c.cls}</span>`);
  const c=CARS[G.car],st=(n,v,t)=>`<div class="stat">${n}<i><u style="width:${clamp(v,.08,1)*100}%"></u></i>${t}</div>`;
  $('#tkcar').innerHTML=`<b>${c.name}</b><span>Startnummer ${G.liv[c.id].num}</span><em>${MODES.find(m=>m[0]===G.mode)[1]} · ${TRACKS[G.track].name}</em>`;
