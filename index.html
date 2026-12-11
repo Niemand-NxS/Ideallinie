@@ -975,7 +975,7 @@ function layoutTouch(){
   b.onpointerdown=e=>{id=e.pointerId;x0=e.clientX;b.setPointerCapture(id);b.classList.add('act')};b.onpointermove=e=>{if(e.pointerId===id)touch.steer=clamp((e.clientX-x0)/(90*z),-1,1)};b.onpointerup=b.onpointercancel=()=>{id=null;touch.steer=0;b.classList.remove('act')}}
  else{const b=btn('Zum Lenken<br>Gerät neigen','l',18,30,130,70,()=>{});b.onclick=askTilt}
  const top=(t,right,fn)=>{const b=btn(t,'r',0,0,64,40,fn);b.style.cssText=`left:calc(50% + ${right}px);top:10px;width:64px;height:40px`};
- top('II',-104,v=>v&&edges.add('pause'));top('KAM',-32,v=>v&&edges.add('cam'));top('↺',40,v=>v&&edges.add('reset'));
+ top('II',-104,v=>v&&edges.add('pause'));top('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="display:block;margin:auto"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>',-32,v=>v&&edges.add('cam'));top('↺',40,v=>v&&edges.add('reset'));
 }
 function askTilt(){const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)D.requestPermission().catch(()=>{})}
 
