@@ -1623,9 +1623,15 @@ $('#preplay').onclick=enterReplay;$('#rreplay').onclick=enterReplay;
 const NPFX='nxs-ideallinie-v1-',NMAX=8;
 const NET={on:false,role:null,peer:null,host:null,conns:new Map(),players:[],me:null,code:'',quick:false,racing:false,ready:new Set(),states:{},at:{},sendT:0,snapT:0,cfg:null,myName:'',autoT:0,goT:null,lastMode:'online'};
 function startFromMenu(){if(loading)return;if(G.mode==='online')openLobby();else startWeekend()}
-const nOpenPeer=id=>new Promise((res,rej)=>{if(!window.Peer)return rej(new Error('Netzwerk-Bibliothek nicht geladen'));
- const p=id?new Peer(id):new Peer();const to=setTimeout(()=>{p.destroy();rej(new Error('Server antwortet nicht'))},8000);let up=false;
+const nOpenPeerVia=(id,opt)=>new Promise((res,rej)=>{if(!window.Peer)return rej(new Error('Netzwerk-Bibliothek nicht geladen'));
+ const p=new Peer(id||undefined,opt||undefined);const to=setTimeout(()=>{p.destroy();rej(new Error('Server antwortet nicht'))},8000);let up=false;
  p.on('open',()=>{up=true;clearTimeout(to);res(p)});p.on('error',e=>{if(up)return;clearTimeout(to);p.destroy();rej(e)})});
+/* Erst über den Cloudflare-Relay, nebenbei wird die direkte Verbindung getestet; klappt ein Weg nicht, der andere (nxs-net.js) */
+const nOpenPeer=async id=>{const N=window.NXS_NET,rel=N&&N.peer();if(!rel)return nOpenPeerVia(id);
+ if(N.d('peer')===null)N.test('peer');const relFirst=N.d('peer')!==true;let last;
+ for(const o of relFirst?[rel,null]:[null,rel]){try{const p=await nOpenPeerVia(id,o);if(!o)N.set('peer',true);return p}
+  catch(e){last=e;if(e&&e.type==='unavailable-id')throw e;if(!o)N.set('peer',false)}}
+ throw last};
 const nNote=t=>{$('#lnote').textContent=t||''};
 const nMyLv=()=>({...G.liv[CARS[G.car].id]});
 const nCfg=()=>({track:G.track,laps:G.laps,time:G.time,weather:G.weather,car:G.car});
