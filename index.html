@@ -1627,11 +1627,13 @@ const nOpenPeerVia=(id,opt)=>new Promise((res,rej)=>{if(!window.Peer)return rej(
  const p=new Peer(id||undefined,opt||undefined);const to=setTimeout(()=>{p.destroy();rej(new Error('Server antwortet nicht'))},8000);let up=false;
  p.on('open',()=>{up=true;clearTimeout(to);res(p)});p.on('error',e=>{if(up)return;clearTimeout(to);p.destroy();rej(e)})});
 /* Erst über den Cloudflare-Relay, nebenbei wird die direkte Verbindung getestet; klappt ein Weg nicht, der andere (nxs-net.js) */
-const nOpenPeer=async id=>{const N=window.NXS_NET,rel=N&&N.peer();if(!rel)return nOpenPeerVia(id);
+const nOpenPeer0=async id=>{const N=window.NXS_NET,rel=N&&N.peer();if(!rel)return nOpenPeerVia(id);
  if(N.d('peer')===null)N.test('peer');const relFirst=N.d('peer')!==true;let last;
  for(const o of relFirst?[rel,null]:[null,rel]){try{const p=await nOpenPeerVia(id,o);if(!o)N.set('peer',true);return p}
   catch(e){last=e;if(e&&e.type==='unavailable-id')throw e;if(!o)N.set('peer',false)}}
  throw last};
+/* WebRTC und MQTT gleichzeitig: im Schulnetz, wo WebRTC geblockt ist, laufen die Spielerdaten über den MQTT-Server (nxs-net.js) */
+const nOpenPeer=id=>window.NXS_NET&&NXS_NET.openPeer?NXS_NET.openPeer(id):nOpenPeer0(id);
 const nNote=t=>{$('#lnote').textContent=t||''};
 const nMyLv=()=>({...G.liv[CARS[G.car].id]});
 const nCfg=()=>({track:G.track,laps:G.laps,time:G.time,weather:G.weather,car:G.car});
