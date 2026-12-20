@@ -1020,6 +1020,7 @@ function physics(p,inp,dt){
  const rn=p.rpm/d.redline,tq=d.torque*clamp(.62+1.35*rn-1.05*rn*rn,.4,1.05);
  let Fd=p.shiftT>0||wheelRpm>d.redline?0:thr*tq*ratio*.88/d.r*(p.gear<0?-.55:1);
  if(p.hp!=null)Fd*=p.hp<=0?0:.45+.0055*p.hp;
+ if(p.isPlayer&&cheats.pow&&cheatOk())Fd*=2.2;
  if(d.bike){bikeDyn(p,inp,dt,{d,m,g,mu,surf,i,spd,Fd,thr,brk,q:.5*1.2*p.u*p.u})}else{
  // Radlasten
  const q=.5*1.2*p.u*p.u,down=q*d.df*.9;
@@ -1191,7 +1192,7 @@ let debris=[];
 function scoreHit(att,vic,dmg){if(dmg<=0)return;att.score+=Math.round(dmg*10);if(vic.dead&&!vic.counted){vic.counted=true;att.kills++;att.score+=500;if(att.isPlayer)message('Zerstört! +500',1.4)}else if(att.isPlayer&&dmg>6)message('+'+Math.round(dmg*10),.8)}
 function damageCar(c,amt,wx,wz){
  if(c.hp==null||amt<=0)return 0;
- const safe=c.isPlayer&&G.invuln,loss=safe?0:Math.min(c.hp,amt);c.hp-=loss;
+ const safe=c.isPlayer&&(G.invuln||cheatOn('god')),loss=safe?0:Math.min(c.hp,amt);c.hp-=loss;
  deform(c,wx,wz,Math.min(amt,40));
  if(amt>7)shed(c,wx,wz,amt>18?3:1);
  if(c.hp<60&&!c.pull)c.pull=(Math.random()-.5)*.22;
@@ -1747,6 +1748,21 @@ function boot(){
  resize();buildWorld(G.track);applyShadows();spawn();buildMenu();show('menu');$('#loading').classList.add('hidden');requestAnimationFrame(frame);
 }
 setTimeout(()=>{try{boot()}catch(e){console.error(e);$('#loadtxt').textContent='Start fehlgeschlagen: '+e.message}},50);
+
+/* ---- Admin-Cheats (nur mit HUB-Skript + Admin; online gesperrt) ---- */
+const cheats={god:false,pow:false};
+function cheatOk(){return !NET.on}
+function cheatOn(k){return cheats[k]&&cheatOk()}
+try{
+  if(window.NXS_NET&&NXS_NET.addCheat){
+    const ok=()=>cheatOk()&&!!player,run=()=>ok()&&state==='race'&&!(race&&race.count>0),grp='Dieses Spiel';
+    NXS_NET.addCheat({name:'Unverwundbar',group:grp,type:'toggle',when:cheatOk,run:v=>{cheats.god=!!v}});
+    NXS_NET.addCheat({name:'Doppelte Motorleistung',group:grp,type:'toggle',when:cheatOk,run:v=>{cheats.pow=!!v}});
+    NXS_NET.addCheat({name:'Auto reparieren',group:grp,type:'button',when:()=>ok()&&player.hp!=null&&!player.dead,run:()=>{player.hp=100}});
+    NXS_NET.addCheat({name:'Turbo-Schub',group:grp,type:'button',when:run,run:()=>{player.u+=14}});
+    NXS_NET.addCheat({name:'Gegner zerstören',group:grp,type:'button',when:()=>ok()&&state==='race'&&ais.some(c=>c.hp!=null&&!c.dead),run:()=>{for(const c of ais)if(c.hp!=null&&!c.dead)damageCar(c,9999,c.x,c.z)}});
+  }
+}catch(e){console.warn(e)}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://niemand-nxs.github.io/HUB/nxs-chat.js" defer></script>
